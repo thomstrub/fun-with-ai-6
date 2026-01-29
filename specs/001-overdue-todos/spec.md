@@ -61,7 +61,7 @@ Users expect the overdue status to automatically update as dates change without 
 
 ### Functional Requirements
 
-- **FR-001**: System MUST visually distinguish incomplete todos with past due dates from other todos
+- **FR-001**: System MUST visually distinguish incomplete todos with past due dates by applying red/orange text color and displaying a warning icon (⚠️ or 🔥)
 - **FR-002**: System MUST use the current date (based on user's local timezone) to determine if a todo is overdue
 - **FR-003**: System MUST NOT mark completed todos as overdue, regardless of their due date
 - **FR-004**: System MUST NOT mark todos without due dates as overdue
@@ -69,9 +69,16 @@ Users expect the overdue status to automatically update as dates change without 
 - **FR-006**: System MUST update the overdue status immediately when a todo's completion status changes
 - **FR-007**: System MUST update the overdue status immediately when a todo's due date is modified or removed
 
+### Non-Functional Requirements
+
+- **NFR-001**: System MUST identify and display overdue todos within 1 second of rendering the todo list (measured via client-side performance metrics)
+- **NFR-002**: System MUST update overdue status within 500ms of any status change (measured via client-side performance metrics)
+- **NFR-003**: System MUST log client-side performance metrics to validate response time targets
+- **NFR-004**: Overdue indicator colors MUST meet WCAG AA contrast ratio requirements (4.5:1 for normal text, 3:1 for large text/icons) in both light and dark modes
+
 ### Key Entities
 
-- **Todo Item**: Represents a task with attributes including title, due date (optional), and completion status. The overdue state is derived from comparing the due date against the current date when the todo is incomplete.
+- **Todo Item**: Represents a task with attributes including title, due date (optional), and completion status. The overdue state is derived from comparing the due date against the current date when the todo is incomplete. When overdue, the todo displays with red/orange text color and a warning icon (⚠️ or 🔥).
 
 ## Success Criteria *(mandatory)*
 
@@ -83,6 +90,14 @@ Users expect the overdue status to automatically update as dates change without 
 - **SC-004**: Overdue status updates occur within 500ms of any status change (completion, due date modification)
 - **SC-005**: Users report improved task prioritization ability in user testing
 
+## Clarifications
+
+### Session 2026-01-29
+
+- Q: What is the specific visual treatment for overdue todos? → A: Red/orange text color + warning icon (⚠️ or 🔥)
+- Q: How will observability validate the performance targets (1s, 500ms) in production? → A: Client-side performance metrics logged
+- Q: What are the WCAG color contrast requirements for the overdue indicator? → A: Must meet WCAG AA contrast ratio (4.5:1 for normal text, 3:1 for large text/icons)
+
 ## Assumptions
 
 - The application has access to the current date/time from the user's device
@@ -90,4 +105,5 @@ Users expect the overdue status to automatically update as dates change without 
 - Due dates are stored without time components (date only)
 - A due date of "today" is NOT considered overdue - only dates in the past
 - Visual distinction follows the existing design system and theme (light/dark mode compatibility)
-- The overdue indicator is primarily visual styling (color, icon, or emphasis) rather than functional changes
+- The overdue indicator uses red/orange text color combined with a warning icon (⚠️ or 🔥) for enhanced visibility and accessibility
+- Color choices for overdue indicators must meet WCAG AA contrast ratio standards (4.5:1 for text, 3:1 for icons) in both light and dark modes
