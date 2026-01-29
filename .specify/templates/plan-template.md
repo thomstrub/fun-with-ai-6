@@ -31,7 +31,17 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Verify compliance with principles from `.specify/memory/constitution.md`:
+
+- [ ] **Code Quality (I)**: Feature design follows DRY, KISS, SOLID principles
+- [ ] **Test-First (II)**: Tests will be written before implementation (NON-NEGOTIABLE)
+- [ ] **Testing Strategy (III)**: Both unit and integration tests planned
+- [ ] **Naming & Formatting (IV)**: Code will follow project conventions
+- [ ] **Simplicity (V)**: Feature scope is focused; no unnecessary complexity or YAGNI violations
+- [ ] **Technology Stack**: Uses approved technologies (React, Express.js, Jest)
+- [ ] **Architecture**: Fits monorepo structure (frontend/backend separation)
+
+*If any gates fail, document justification in Complexity Tracking section below.*
 
 ## Project Structure
 
