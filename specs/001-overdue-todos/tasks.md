@@ -25,9 +25,9 @@ This is a web application with monorepo structure:
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Verify repository is on `001-overdue-todos` branch and dependencies are installed
+- [X] T001 Verify repository is on `001-overdue-todos` branch and dependencies are installed
 - [ ] T002 [P] Start development servers (frontend on :3000, backend on :5001)
-- [ ] T003 [P] Create test data fixtures in packages/frontend/src/__mocks__/todoData.js
+- [X] T003 [P] Create test data fixtures in packages/frontend/src/__mocks__/todoData.js
 
 ---
 
@@ -37,8 +37,8 @@ This is a web application with monorepo structure:
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T004 Create date utility directory structure: packages/frontend/src/utils/ and packages/frontend/src/utils/__tests__/
-- [ ] T005 Add overdue color variables to packages/frontend/src/styles/theme.css (light and dark modes)
+- [X] T004 Create date utility directory structure: packages/frontend/src/utils/ and packages/frontend/src/utils/__tests__/
+- [X] T005 Add overdue color variables to packages/frontend/src/styles/theme.css (light and dark modes)
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -55,22 +55,22 @@ This is a web application with monorepo structure:
 > **CONSTITUTION REQUIREMENT: Write these tests FIRST, ensure they FAIL before implementation**
 > Per Constitution Principle II (Test-First Development), tests are NON-NEGOTIABLE.
 
-- [ ] T006 [P] [US1] Create unit tests for isDateOverdue() in packages/frontend/src/utils/__tests__/dateUtils.test.js
-- [ ] T007 [P] [US1] Create component tests for TodoCard overdue styling in packages/frontend/src/components/__tests__/TodoCard.test.js
-- [ ] T008 [P] [US1] Run tests to verify they FAIL (no implementation yet)
+- [X] T006 [P] [US1] Create unit tests for isDateOverdue() in packages/frontend/src/utils/__tests__/dateUtils.test.js
+- [X] T007 [P] [US1] Create component tests for TodoCard overdue styling in packages/frontend/src/components/__tests__/TodoCard.test.js
+- [X] T008 [P] [US1] Run tests to verify they FAIL (no implementation yet)
 
 ### Implementation for User Story 1
 
-- [ ] T009 [US1] Implement isDateOverdue() utility function in packages/frontend/src/utils/dateUtils.js
-- [ ] T010 [US1] Run dateUtils tests to verify implementation passes all test cases
-- [ ] T011 [US1] Add overdue CSS classes to packages/frontend/src/components/TodoCard.js styles
-- [ ] T012 [US1] Update TodoCard component to compute isOverdue derived state in packages/frontend/src/components/TodoCard.js
-- [ ] T013 [US1] Add conditional CSS class application for overdue state in packages/frontend/src/components/TodoCard.js
-- [ ] T014 [US1] Add warning icon (⚠️) rendering for overdue todos in packages/frontend/src/components/TodoCard.js
-- [ ] T015 [US1] Add aria-label to warning icon for accessibility in packages/frontend/src/components/TodoCard.js
-- [ ] T016 [US1] Run TodoCard component tests to verify overdue styling implementation
-- [ ] T017 [US1] Create integration test in packages/frontend/src/__tests__/App.test.js for full overdue workflow
-- [ ] T018 [US1] Verify all US1 tests pass and overdue styling displays correctly
+- [X] T009 [US1] Implement isDateOverdue() utility function in packages/frontend/src/utils/dateUtils.js
+- [X] T010 [US1] Run dateUtils tests to verify implementation passes all test cases
+- [X] T011 [US1] Add overdue CSS classes to packages/frontend/src/components/TodoCard.js styles
+- [X] T012 [US1] Update TodoCard component to compute isOverdue derived state in packages/frontend/src/components/TodoCard.js
+- [X] T013 [US1] Add conditional CSS class application for overdue state in packages/frontend/src/components/TodoCard.js
+- [X] T014 [US1] Add warning icon (⚠️) rendering for overdue todos in packages/frontend/src/components/TodoCard.js
+- [X] T015 [US1] Add aria-label to warning icon for accessibility in packages/frontend/src/components/TodoCard.js
+- [X] T016 [US1] Run TodoCard component tests to verify overdue styling implementation
+- [X] T017 [US1] Create integration test in packages/frontend/src/__tests__/App.test.js for full overdue workflow
+- [X] T018 [US1] Verify all US1 tests pass and overdue styling displays correctly
 
 **Checkpoint**: At this point, User Story 1 should be fully functional - overdue todos display with red/orange text and warning icons
 
@@ -94,10 +94,10 @@ This is a web application with monorepo structure:
 ### Implementation for User Story 2
 
 - [ ] T022 [US2] Verify TodoCard re-renders on prop changes (React's default behavior - no code changes needed)
-- [ ] T023 [US2] Add test for immediate overdue removal when todo is completed in packages/frontend/src/__tests__/App.test.js
-- [ ] T024 [US2] Add test for immediate overdue removal when due date changes to future in packages/frontend/src/__tests__/App.test.js
-- [ ] T025 [US2] Add test for immediate overdue removal when due date is removed in packages/frontend/src/__tests__/App.test.js
-- [ ] T026 [US2] Run all US2 tests to verify real-time updates work correctly
+- [X] T023 [US2] Add test for immediate overdue removal when todo is completed in packages/frontend/src/__tests__/App.test.js
+- [X] T024 [US2] Add test for immediate overdue removal when due date changes to future in packages/frontend/src/__tests__/App.test.js
+- [X] T025 [US2] Add test for immediate overdue removal when due date is removed in packages/frontend/src/__tests__/App.test.js
+- [X] T026 [US2] Run all US2 tests to verify real-time updates work correctly
 - [ ] T027 [US2] Manual testing: Toggle completion status and verify overdue indicator updates instantly
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work - overdue indicators appear correctly and update in real-time
@@ -108,7 +108,7 @@ This is a web application with monorepo structure:
 
 **Purpose**: Performance validation, accessibility verification, and final quality checks
 
-- [ ] T028 [P] Add performance monitoring with performance.mark() and performance.measure() in packages/frontend/src/components/TodoCard.js
+- [X] T028 [P] Add performance monitoring with performance.mark() and performance.measure() in packages/frontend/src/components/TodoCard.js
 - [ ] T029 [P] Validate WCAG AA contrast ratios for overdue colors in both light and dark modes
 - [ ] T030 [P] Test edge cases: today's date, null dates, invalid dates, very old dates
 - [ ] T031 [P] Verify overdue detection completes in <1 second (NFR-001)

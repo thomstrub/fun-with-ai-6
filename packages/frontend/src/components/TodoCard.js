@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { isDateOverdue } from '../utils/dateUtils';
 
 function TodoCard({ todo, onToggle, onEdit, onDelete, isLoading }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -62,6 +63,30 @@ function TodoCard({ todo, onToggle, onEdit, onDelete, isLoading }) {
     });
   };
 
+  // Check if todo is overdue (incomplete and past due date)
+  // Add performance monitoring in development mode
+  if (process.env.NODE_ENV === 'development' && performance && performance.mark) {
+    performance.mark('overdue-check-start');
+  }
+  
+  const isOverdue = !todo.completed && isDateOverdue(todo.dueDate);
+  
+  if (process.env.NODE_ENV === 'development' && performance && performance.mark) {
+    performance.mark('overdue-check-end');
+    try {
+      performance.measure('overdue-check', 'overdue-check-start', 'overdue-check-end');
+      const measure = performance.getEntriesByName('overdue-check')[0];
+      if (measure && measure.duration > 1000) {
+        console.warn(`Overdue check took ${measure.duration}ms (target: <1000ms)`);
+      }
+      performance.clearMarks('overdue-check-start');
+      performance.clearMarks('overdue-check-end');
+      performance.clearMeasures('overdue-check');
+    } catch (e) {
+      // Ignore performance measurement errors
+    }
+  }
+
   if (isEditing) {
     return (
       <div className="todo-card todo-card-edit">
@@ -107,7 +132,7 @@ function TodoCard({ todo, onToggle, onEdit, onDelete, isLoading }) {
   }
 
   return (
-    <div className={`todo-card ${todo.completed ? 'completed' : ''}`}>
+    <div className={`todo-card ${todo.completed ? 'completed' : ''} ${isOverdue ? 'overdue' : ''}`}>
       <input
         type="checkbox"
         checked={todo.completed === 1}
@@ -118,7 +143,14 @@ function TodoCard({ todo, onToggle, onEdit, onDelete, isLoading }) {
       />
 
       <div className="todo-content">
-        <h3 className="todo-title">{todo.title}</h3>
+        <h3 className="todo-title">
+          {isOverdue && (
+            <span className="overdue-icon" aria-label="Overdue warning">
+              ⚠️
+            </span>
+          )}
+          {todo.title}
+        </h3>
         {todo.dueDate && (
           <p className="todo-due-date">
             Due: {formatDate(todo.dueDate)}

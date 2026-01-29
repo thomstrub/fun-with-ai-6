@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import TodoCard from '../TodoCard';
+import { mockTodos, getTestDate } from '../../__mocks__/todoData';
 
 describe('TodoCard Component', () => {
   const mockTodo = {
@@ -98,5 +99,92 @@ describe('TodoCard Component', () => {
     render(<TodoCard todo={todoNoDate} {...mockHandlers} isLoading={false} />);
     
     expect(screen.queryByText(/Due:/)).not.toBeInTheDocument();
+  });
+
+  // Overdue indicator tests
+  describe('Overdue indicator', () => {
+    it('should display overdue indicator for incomplete past-due todo', () => {
+      const overdueTodo = {
+        ...mockTodo,
+        dueDate: getTestDate(-1), // Yesterday
+        completed: 0
+      };
+      const { container } = render(<TodoCard todo={overdueTodo} {...mockHandlers} isLoading={false} />);
+      
+      // Check for overdue class
+      const card = container.querySelector('.todo-card');
+      expect(card).toHaveClass('overdue');
+      
+      // Check for warning icon
+      expect(screen.getByLabelText('Overdue warning')).toBeInTheDocument();
+    });
+
+    it('should NOT display overdue indicator for completed past-due todo', () => {
+      const completedOverdueTodo = {
+        ...mockTodo,
+        dueDate: getTestDate(-1), // Yesterday
+        completed: 1
+      };
+      const { container } = render(<TodoCard todo={completedOverdueTodo} {...mockHandlers} isLoading={false} />);
+      
+      // Check NO overdue class
+      const card = container.querySelector('.todo-card');
+      expect(card).not.toHaveClass('overdue');
+      
+      // Check NO warning icon
+      expect(screen.queryByLabelText('Overdue warning')).not.toBeInTheDocument();
+    });
+
+    it('should NOT display overdue indicator for todo due today', () => {
+      const todayTodo = {
+        ...mockTodo,
+        dueDate: getTestDate(0), // Today
+        completed: 0
+      };
+      const { container } = render(<TodoCard todo={todayTodo} {...mockHandlers} isLoading={false} />);
+      
+      const card = container.querySelector('.todo-card');
+      expect(card).not.toHaveClass('overdue');
+      expect(screen.queryByLabelText('Overdue warning')).not.toBeInTheDocument();
+    });
+
+    it('should NOT display overdue indicator for future todo', () => {
+      const futureTodo = {
+        ...mockTodo,
+        dueDate: getTestDate(7), // Next week
+        completed: 0
+      };
+      const { container } = render(<TodoCard todo={futureTodo} {...mockHandlers} isLoading={false} />);
+      
+      const card = container.querySelector('.todo-card');
+      expect(card).not.toHaveClass('overdue');
+      expect(screen.queryByLabelText('Overdue warning')).not.toBeInTheDocument();
+    });
+
+    it('should NOT display overdue indicator for todo with no due date', () => {
+      const noDueDateTodo = {
+        ...mockTodo,
+        dueDate: null,
+        completed: 0
+      };
+      const { container } = render(<TodoCard todo={noDueDateTodo} {...mockHandlers} isLoading={false} />);
+      
+      const card = container.querySelector('.todo-card');
+      expect(card).not.toHaveClass('overdue');
+      expect(screen.queryByLabelText('Overdue warning')).not.toBeInTheDocument();
+    });
+
+    it('should display overdue indicator for very old incomplete todo', () => {
+      const veryOldTodo = {
+        ...mockTodo,
+        dueDate: '2020-01-01',
+        completed: 0
+      };
+      const { container } = render(<TodoCard todo={veryOldTodo} {...mockHandlers} isLoading={false} />);
+      
+      const card = container.querySelector('.todo-card');
+      expect(card).toHaveClass('overdue');
+      expect(screen.getByLabelText('Overdue warning')).toBeInTheDocument();
+    });
   });
 });

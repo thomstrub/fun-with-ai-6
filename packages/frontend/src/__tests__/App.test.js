@@ -3,6 +3,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { rest } from 'msw';
 import { setupServer } from 'msw/node';
 import App from '../App';
+import { getTestDate } from '../__mocks__/todoData';
 
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
@@ -231,5 +232,224 @@ describe('App Component', () => {
     const themToggleAfter = screen.getByRole('button', { name: /Switch to light mode/ });
     fireEvent.click(themToggleAfter);
     expect(localStorage.getItem('todoAppTheme')).toBe('light');
+  });
+
+  // Overdue feature integration tests
+  describe('Overdue todo indicators', () => {
+    test('displays overdue indicator for incomplete past-due todos', async () => {
+      const overdueTodo = {
+        id: 10,
+        title: 'Overdue Task',
+        dueDate: getTestDate(-5), // 5 days ago
+        completed: 0,
+        createdAt: getTestDate(-10) + 'T00:00:00Z'
+      };
+
+      server.use(
+        rest.get('/api/todos', (req, res, ctx) => {
+          return res(ctx.status(200), ctx.json([overdueTodo]));
+        })
+      );
+
+      const { container } = render(<App />);
+
+      // Wait for todo to load
+      await waitFor(() => {
+        expect(screen.getByText('Overdue Task')).toBeInTheDocument();
+      });
+
+      // Check for overdue class
+      const todoCard = container.querySelector('.todo-card.overdue');
+      expect(todoCard).toBeInTheDocument();
+
+      // Check for warning icon
+      expect(screen.getByLabelText('Overdue warning')).toBeInTheDocument();
+    });
+
+    test('removes overdue indicator when todo is marked complete', async () => {
+      const overdueTodo = {
+        id: 11,
+        title: 'Overdue Task to Complete',
+        dueDate: getTestDate(-2), // 2 days ago
+        completed: 0,
+        createdAt: getTestDate(-5) + 'T00:00:00Z'
+      };
+
+      server.use(
+        rest.get('/api/todos', (req, res, ctx) => {
+          return res(ctx.status(200), ctx.json([overdueTodo]));
+        }),
+        rest.patch('/api/todos/:id/toggle', (req, res, ctx) => {
+          return res(
+            ctx.status(200),
+            ctx.json({
+              ...overdueTodo,
+              id: parseInt(req.params.id),
+              completed: 1
+            })
+          );
+        })
+      );
+
+      const { container } = render(<App />);
+
+      // Wait for todo to load and verify it's overdue
+      await waitFor(() => {
+        expect(screen.getByText('Overdue Task to Complete')).toBeInTheDocument();
+      });
+
+      // Verify overdue indicator is present
+      expect(screen.getByLabelText('Overdue warning')).toBeInTheDocument();
+
+      // Mark todo as complete
+      const checkbox = screen.getByRole('checkbox');
+      fireEvent.click(checkbox);
+
+      // Verify overdue indicator is removed immediately
+      await waitFor(() => {
+        expect(screen.queryByLabelText('Overdue warning')).not.toBeInTheDocument();
+      });
+
+      // Verify no overdue class
+      const todoCard = container.querySelector('.todo-card.overdue');
+      expect(todoCard).not.toBeInTheDocument();
+    });
+
+    test('removes overdue indicator when due date is changed to future', async () => {
+      const overdueTodo = {
+        id: 12,
+        title: 'Overdue Task to Reschedule',
+        dueDate: getTestDate(-3), // 3 days ago
+        completed: 0,
+        createdAt: getTestDate(-5) + 'T00:00:00Z'
+      };
+
+      server.use(
+        rest.get('/api/todos', (req, res, ctx) => {
+          return res(ctx.status(200), ctx.json([overdueTodo]));
+        }),
+        rest.put('/api/todos/:id', (req, res, ctx) => {
+          const { dueDate } = req.body;
+          return res(
+            ctx.status(200),
+            ctx.json({
+              ...overdueTodo,
+              id: parseInt(req.params.id),
+              dueDate
+            })
+          );
+        })
+      );
+
+      const { container } = render(<App />);
+
+      // Wait for todo to load and verify it's overdue
+      await waitFor(() => {
+        expect(screen.getByText('Overdue Task to Reschedule')).toBeInTheDocument();
+      });
+
+      // Verify overdue indicator is present
+      expect(screen.getByLabelText('Overdue warning')).toBeInTheDocument();
+
+      // Click edit button
+      const editButton = screen.getByLabelText('Edit "Overdue Task to Reschedule"');
+      fireEvent.click(editButton);
+
+      // Change due date to future
+      const dueDateInput = screen.getByLabelText('Edit due date');
+      fireEvent.change(dueDateInput, { target: { value: getTestDate(7) } }); // 7 days from now
+
+      // Save changes
+      const saveButton = screen.getByText('Save');
+      fireEvent.click(saveButton);
+
+      // Verify overdue indicator is removed immediately
+      await waitFor(() => {
+        expect(screen.queryByLabelText('Overdue warning')).not.toBeInTheDocument();
+      });
+
+      // Verify no overdue class
+      const todoCard = container.querySelector('.todo-card.overdue');
+      expect(todoCard).not.toBeInTheDocument();
+    });
+
+    test('removes overdue indicator when due date is removed', async () => {
+      const overdueTodo = {
+        id: 13,
+        title: 'Overdue Task to Clear',
+        dueDate: getTestDate(-1), // Yesterday
+        completed: 0,
+        createdAt: getTestDate(-5) + 'T00:00:00Z'
+      };
+
+      server.use(
+        rest.get('/api/todos', (req, res, ctx) => {
+          return res(ctx.status(200), ctx.json([overdueTodo]));
+        }),
+        rest.put('/api/todos/:id', (req, res, ctx) => {
+          return res(
+            ctx.status(200),
+            ctx.json({
+              ...overdueTodo,
+              id: parseInt(req.params.id),
+              dueDate: null
+            })
+          );
+        })
+      );
+
+      render(<App />);
+
+      // Wait for todo to load and verify it's overdue
+      await waitFor(() => {
+        expect(screen.getByText('Overdue Task to Clear')).toBeInTheDocument();
+      });
+
+      // Verify overdue indicator is present
+      expect(screen.getByLabelText('Overdue warning')).toBeInTheDocument();
+
+      // Click edit button
+      const editButton = screen.getByLabelText('Edit "Overdue Task to Clear"');
+      fireEvent.click(editButton);
+
+      // Clear due date
+      const dueDateInput = screen.getByLabelText('Edit due date');
+      fireEvent.change(dueDateInput, { target: { value: '' } });
+
+      // Save changes
+      const saveButton = screen.getByText('Save');
+      fireEvent.click(saveButton);
+
+      // Verify overdue indicator is removed immediately
+      await waitFor(() => {
+        expect(screen.queryByLabelText('Overdue warning')).not.toBeInTheDocument();
+      });
+    });
+
+    test('does NOT show overdue indicator for completed past-due todos', async () => {
+      const completedOverdueTodo = {
+        id: 14,
+        title: 'Completed Overdue Task',
+        dueDate: getTestDate(-7), // 7 days ago
+        completed: 1,
+        createdAt: getTestDate(-10) + 'T00:00:00Z'
+      };
+
+      server.use(
+        rest.get('/api/todos', (req, res, ctx) => {
+          return res(ctx.status(200), ctx.json([completedOverdueTodo]));
+        })
+      );
+
+      render(<App />);
+
+      // Wait for todo to load
+      await waitFor(() => {
+        expect(screen.getByText('Completed Overdue Task')).toBeInTheDocument();
+      });
+
+      // Verify NO overdue indicator
+      expect(screen.queryByLabelText('Overdue warning')).not.toBeInTheDocument();
+    });
   });
 });

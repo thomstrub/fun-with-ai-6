@@ -334,6 +334,26 @@ p {
   color: var(--success-color);
 }
 
+/* Overdue todo styling */
+.todo-card.overdue {
+  border-color: var(--overdue-color);
+  background-color: var(--overdue-bg);
+}
+
+.todo-card.overdue .todo-title {
+  color: var(--overdue-color);
+  font-weight: 700;
+}
+
+.todo-card.overdue .todo-due-date {
+  color: var(--overdue-color);
+}
+
+.overdue-icon {
+  margin-right: 8px;
+  font-size: 18px;
+}
+
 .todo-checkbox {
   width: 20px;
   height: 20px;
